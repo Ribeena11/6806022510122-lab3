@@ -25,10 +25,21 @@
 // ผู้ยืมของแอปนี้ ลบ // ข้างหน้าเมื่อเริ่ม CP2
 // const USER_ID = "ก้อง";
 
+import { EquipmentList } 
+from "./components/EquipmentList";
+import { loadItems } from "./data/store";
+import { listAvailable } from "./domain/borrowRules";
+
 export default function App() {
+  const items = loadItems();
+  const availableCount = listAvailable(items).length;
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+      <p>
+        มีอุปกรณ์ {items.length} รายการ · ว่าง {availableCount}
+      </p>
+      <EquipmentList items={items} />
     </main>
   );
 }
