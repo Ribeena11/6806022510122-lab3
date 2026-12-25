@@ -42,10 +42,10 @@ export default function App() {
   function handleBorrow(id: number){
     try{
       const next = borrowItem(items, id, USER_ID);
-    setItems(next);
-    saveItems(next);
-    setMessage("");
-    return true;
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+      return true;
     }catch(err){
       setMessage(err instanceof Error ? err.message : String(err));
       return false;
