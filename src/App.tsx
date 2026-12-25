@@ -28,34 +28,71 @@ const USER_ID = "ก้อง";
 import { useState } from "react";
 import { EquipmentList } from "./components/EquipmentList";
 import { loadItems, saveItems } from "./data/store";
-import { borrowItem, listAvailable, removeItem, returnItem } from "./domain/borrowRules";
+import { addItem, borrowItem, listAvailable, removeItem, returnItem } from "./domain/borrowRules";
 import type { Equipment } from "./types";
+import { AddForm } from "./components/AddForm";
 
 export default function App() {
   const [items, setItems] = useState<Equipment[]>(loadItems);
   const availableCount = listAvailable(items).length;
+  const [message, setMessage] = useState("");
 
   function handleBorrow(id: number){
-  const next = borrowItem(items, id, USER_ID);
-  setItems(next);
-  saveItems(next);
-}
+    try{
+      const next = borrowItem(items, id, USER_ID);
+    setItems(next);
+    saveItems(next);
+    setMessage("");
+    return true;
+    }catch(err){
+      setMessage(err instanceof Error ? err.message : String(err));
+      return false;
+    }
+  }
 
-function handleReturn(id: number){
-  const next = returnItem(items, id);
-  setItems(next);
-  saveItems(next);
-}
+  function handleReturn(id: number){
+    try{
+      const next = returnItem(items, id);
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+      return true;
+    }catch(err){
+      setMessage(err instanceof Error ? err.message : String(err));
+      return false;
+    }
+  }
 
-function handleRemove(id: number){
-  const next = removeItem(items, id);
-  setItems(next);
-  saveItems(next);
-}
+  function handleRemove(id: number){
+    try{
+      const next = removeItem(items, id);
+      setItems(next);
+      saveItems(next);
+      return true;
+    }catch(err){
+      setMessage(err instanceof Error ? err.message : String(err));
+      return false;
+    }
+  }
+
+  function handleAdd(name: string){
+    try{
+      const next = addItem(items, name);
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+      return true;
+    }catch (err){
+      setMessage(err instanceof Error ? err.message : String(err));
+      return false;
+    }
+  }
 
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+      <p role="alert">{message}</p>
+      <AddForm onAdd={handleAdd} />
       <p>
         มีอุปกรณ์ {items.length} รายการ · ว่าง {availableCount}
       </p>
