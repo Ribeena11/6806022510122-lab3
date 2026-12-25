@@ -31,11 +31,13 @@ import { loadItems, saveItems } from "./data/store";
 import { addItem, borrowItem, listAvailable, removeItem, returnItem } from "./domain/borrowRules";
 import type { Equipment } from "./types";
 import { AddForm } from "./components/AddForm";
+import { useDocumentTitle } from "./hooks/useDocumentTitle";
 
 export default function App() {
   const [items, setItems] = useState<Equipment[]>(loadItems);
   const availableCount = listAvailable(items).length;
   const [message, setMessage] = useState("");
+  const [open, setOpen] = useState(true);
 
   function handleBorrow(id: number){
     try{
@@ -88,11 +90,18 @@ export default function App() {
     }
   }
 
+  useDocumentTitle(`ว่าง ${availableCount} ชิ้น`);
+
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
-      <p role="alert">{message}</p>
-      <AddForm onAdd={handleAdd} />
+      {message && <p role="alert">{message}</p>}
+      <p>
+        <button onClick={() => setOpen(!open)}>
+          {open ? 'ซ่อนฟอร์ม': 'เปิดฟอร์ม'}
+        </button>
+      </p>
+      {open && <AddForm onAdd={handleAdd} />}
       <p>
         มีอุปกรณ์ {items.length} รายการ · ว่าง {availableCount}
       </p>
